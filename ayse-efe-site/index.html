@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayşe'm & Efe'm ♡</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap');
+
+        body{margin:0;height:100vh;background:linear-gradient(45deg,#ff006e,#833ab4,#fd1d1d,#fcb045,#00f2ff,#ff006e);background-size:400%;animation:g 15s ease infinite;display:flex;justify-content:center;align-items:center;overflow:hidden;position:relative}
+        @keyframes g{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+        /* KALP YAĞMURU */
+        .hearts{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:1}
+        .heart-fall{position:absolute;font-size:28px;animation:fall linear infinite, sway 4s ease-in-out infinite;opacity:0.7;color:#ff1493}
+        @keyframes fall{0%{transform:translateY(-100px)}100%{transform:translateY(100vh)}}
+        @keyframes sway{0%,100%{transform:translateX(0)}50%{transform:translateX(20px)}}
+
+        .login-box{background:rgba(0,0,0,0.65);padding:50px 40px;border-radius:20px;box-shadow:0 0 40px rgba(255,105,180,0.8);backdrop-filter:blur(10px);text-align:center;width:350px;animation:glow 4s infinite alternate;z-index:10}
+        @keyframes glow{from{box-shadow:0 0 30px rgba(255,20,150,0.7)}to{box-shadow:0 0 60px rgba(255,20,200,0.9),0 0 100px rgba(255,105,180,0.5)}}
+
+        h1{color:white;font-family:'Dancing Script',cursive;font-size:52px;margin-bottom:10px;text-shadow:0 0 20px #ff006e}
+        p{color:#ffc0cb;font-size:18px;margin-bottom:30px}
+        input{width:100%;padding:14px;margin:12px 0;background:rgba(255,255,255,0.1);border:none;border-radius:50px;color:white;font-size:16px;outline:none;transition:.3s}
+        input:focus{box-shadow:0 0 25px #ff69b4;transform:scale(1.05)}
+        button{width:100%;padding:14px;margin-top:20px;background:linear-gradient(45deg,#ff006e,#ff8c00);color:white;border:none;border-radius:50px;font-size:18px;font-weight:bold;cursor:pointer;transition:.4s}
+        button:hover{transform:translateY(-5px);box-shadow:0 10px 30px rgba(255,20,180,0.9)}
+        #error{color:#ff99cc;margin-top:15px;font-weight:bold}
+
+        .heart{color:#ff1493;animation:h 1.5s infinite}
+        @keyframes h{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+
+        #photo-container{display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.95);justify-content:center;align-items:center;flex-direction:column;cursor:pointer;z-index:9999}
+        #photo{max-width:90%;max-height:80vh;border-radius:20px;box-shadow:0 0 50px rgba(255,105,180,0.8);border:4px solid rgba(255,20,150,0.6)}
+        #message{color:white;font-size:32px;font-family:'Dancing Script',cursive;margin-bottom:20px;text-shadow:0 0 20px #ff1493}
+
+        #music-btn{position:fixed;bottom:20px;left:20px;font-size:40px;cursor:pointer;z-index:99999;filter:drop-shadow(0 0 15px #ff1493);transition:.3s}
+        #music-btn:hover{transform:scale(1.2)}
+        #music-btn.paused{opacity:0.5}
+
+        #logout-btn{position:fixed;top:20px;right:20px;background:rgba(255,20,150,0.3);color:white;padding:10px 20px;border-radius:50px;font-size:18px;cursor:pointer;z-index:99999;box-shadow:0 0 20px rgba(255,20,150,0.8);transition:.3s}
+        #logout-btn:hover{background:rgba(255,20,150,0.6);transform:scale(1.1)}
+    </style>
+</head>
+<body>
+
+    <!-- KALP YAĞMURU -->
+    <div class="hearts" id="hearts"></div>
+
+    <div class="login-box" id="login-box">
+        <h1>Seni Seviyorum <span class="heart">♡</span></h1>
+        <p>Bu site sadece bizim için</p>
+        <input type="text" id="username" placeholder="Kullanıcı adın..">
+        <input type="password" id="password" placeholder="Şifren..">
+        <button onclick="login()">İçeri Gir ♡</button>
+        <div id="error"></div>
+    </div>
+
+    <div id="photo-container">
+        <div id="message">Tıklayıp beni özle ♡</div>
+        <img id="photo" src="" alt="Sen">
+        <div id="logout-btn" onclick="logout()">Ana Ekrana Dön</div>
+    </div>
+
+    <div id="music-btn" onclick="toggleMusic()">♡</div>
+
+    <audio id="bgmusic" loop>
+        <source src="ask.mp3" type="audio/mp3">
+    </audio>
+
+<script>
+    const users = { 'efe': 'efeyetapıyorum44', 'ayse': 'efeyetapıyorum44' };
+    const photos = ['foto/1.jpg','foto/2.jpg','foto/3.jpg','foto/4.jpg','foto/5.jpg','foto/6.jpg','foto/7.jpg'];
+    const audio = document.getElementById('bgmusic');
+
+    // KALP YAĞMURU
+    function createHeart() {
+        const h = document.createElement('div');
+        h.className = 'heart-fall';
+        h.innerText = ['♡','♥','❥','💕','💗','💖','💞','💓','💘'][Math.floor(Math.random()*9)];
+        h.style.left = Math.random()*100 + 'vw';
+        h.style.animationDuration = 4 + Math.random()*6 + 's';
+        h.style.fontSize = 20 + Math.random()*20 + 'px';
+        document.getElementById('hearts').appendChild(h);
+        setTimeout(() => h.remove(), 10000);
+    }
+    setInterval(createHeart, 300);
+
+    // KONFETİ PATLAMASI
+    function confettiBoom() {
+        const duration = 3*1000;
+        const end = Date.now() + duration;
+        (function frame() {
+            confetti({particleCount:5,angle:60,startVelocity:30,spread:50,origin:{x:0,y:0.6}});
+            confetti({particleCount:5,angle:120,startVelocity:30,spread:50,origin:{x:1,y:0.6}});
+            confetti({particleCount:3,angle:90,startVelocity:35,spread:80,origin:{x:0.5,y:0.7}});
+            if (Date.now() < end) requestAnimationFrame(frame);
+        }());
+    }
+
+    function login() {
+        const username = document.getElementById('username').value.toLowerCase().trim();
+        const password = document.getElementById('password').value;
+        if (users[username] && users[username] === password) {
+            confettiBoom(); // KONFETİ!
+            setTimeout(() => {
+                document.getElementById('login-box').style.display = 'none';
+                document.getElementById('photo-container').style.display = 'flex';
+                document.getElementById('music-btn').style.display = 'block';
+                audio.play();
+                nextPhoto();
+            }, 800);
+        } else {
+            document.getElementById('error').textContent = 'Yanlış giriş yaptın bebeğim ♡';
+        }
+    }
+
+    function logout() {
+        audio.pause(); audio.currentTime = 0;
+        document.getElementById('login-box').style.display = 'block';
+        document.getElementById('photo-container').style.display = 'none';
+        document.getElementById('music-btn').style.display = 'none';
+        document.getElementById('username').value = '';
+        document.getElementById('password').value = '';
+        document.getElementById('error').textContent = '';
+    }
+
+    function nextPhoto() {
+        const i = Math.floor(Math.random() * photos.length);
+        document.getElementById('photo').src = photos[i];
+    }
+
+    function toggleMusic() {
+        if (audio.paused) { audio.play(); document.getElementById('music-btn').classList.remove('paused'); }
+        else { audio.pause(); document.getElementById('music-btn').classList.add('paused'); }
+    }
+
+    document.getElementById('photo-container').onclick = e => { if (e.target.id !== 'logout-btn') nextPhoto(); };
+    document.addEventListener('keypress', e => { if (e.key === 'Enter') login(); });
+</script>
+</body>
+</html>
